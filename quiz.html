@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}
+<nav><a href="/course/{{c.id}}">← Exit quiz</a></nav><small>SELF-PACED QUIZ · 60% TO PASS</small><h1>{{c.title}}</h1>
+<form id="quiz" method="post">{{token()}}<input type="hidden" name="nonce" value="{{nonce}}">
+<div class="card counter"><b id="count">0 of {{qs|length}} answered</b><progress value="0" max="{{qs|length}}"></progress></div>
+{% for q in qs %}<fieldset class="card lesson"><legend>Question {{loop.index}}</legend><h3>{{q.prompt}}</h3>
+{% for option in q.options %}<label class="choice"><input required type="radio" name="q{{q.id}}" value="{{loop.index0}}">{{option}}</label>{% endfor %}</fieldset>{% endfor %}
+<button class="primary">Submit quiz →</button></form>{% endblock %}

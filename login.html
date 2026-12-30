@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}
+<div class="welcome"><section class="hero"><small>LEARNING PORTAL</small><h1>Learn it.<br><em>Test it.</em></h1><p>Work through short lessons, test your understanding and learn from each answer.</p>
+<div class="sample"><small>FEATURED COURSE</small><h2>Python foundations</h2>2 lessons · 5 questions</div></section>
+<section class="card"><h2>Sign in</h2>
+<form action="/login" method="post">{{token()}}<label>Email<input type="email" required name="email" autocomplete="username"></label><label>Password<input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+<button class="primary">Sign in →</button></form>
+<details><summary>Create a student account</summary><form action="/register" method="post">{{token()}}<label>Name<input name="name" required maxlength="100"></label><label>Email<input type="email" name="email" required></label><label>Password<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password"></label><button class="primary">Register</button></form></details>
+<hr><small>QUICK DEMO</small><nav>{% for login,label in [('student','Student'),('instructor','Instructor'),('admin','Admin')] %}<form action="/login" method="post">{{token()}}<input type="hidden" name="email" value="{{login}}@demo.test"><input type="hidden" name="password" value="Team7Demo!"><button>{{label}}</button></form>{% endfor %}</nav>
+</section></div>{% endblock %}
+

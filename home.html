@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block content %}
+{% set student=g.user.role=='student' %}
+<div class="row"><div><small>JBAS / TEAM 07</small><h1>{{'My learning' if student else 'Teaching dashboard'}}</h1></div><a href="/scores.csv">Export scores ↓</a></div>
+<div class="stats">{% for label,n in [('Courses',courses|length),('Quiz attempts',history|length),('Passed attempts',passed)] %}<section class="card">{{label}}<b>{{n}}</b></section>{% endfor %}</div>
+{% if not student %}<details class="card"><summary>+ Create a course</summary><form method="post" action="/create">{{token()}}<label>Course title<input required maxlength="100" name="title"></label><label>Learning objective<textarea name="description" required maxlength="350"></textarea></label><button class="primary">Create draft</button></form></details>{% endif %}
+<div class="row"><h2>Course library</h2><input type="search" id="search" placeholder="Search courses" aria-label="Search courses"></div>
+<div class="grid">{% for c in courses %}<article class="card entry"><small>COURSE {{'%02d'|format(c.id)}} · {{'PUBLISHED' if c.published else 'DRAFT'}}</small><h3>{{c.title}}</h3><p>{{c.description}}</p><b>{{c.n}} lessons · {{c.q}} questions</b>
+{% if student and c.joined %}<progress value="{{c.finished}}" max="{{c.n}}"></progress>{{c.finished}} of {{c.n}} lessons complete{% elif not student %}<p>{{c.learners}} enrolled</p>{% endif %}
+<nav><a class="primary" href="/course/{{c.id}}">{{'Continue' if c.joined else 'Open course'}} →</a></nav></article>{% endfor %}</div>
+<section class="card"><h2>{{'My attempts' if student else 'All attempts'}}</h2>
+{% for a in history %}<div class="row record"><span>{{a.name}} · {{a.title}}<br>{{a.created}} IST</span><b>{{a.score}}/{{a.total}} · {{'Pass' if a.score*100>=60*a.total else 'Retry'}}</b><a href="/result/{{a.id}}">Review</a></div>{% else %}<p>Submitted quizzes will appear here.</p>{% endfor %}</section>
+{% if users %}<details class="card"><summary>Registered users · {{users|length}}</summary>{% for u in users %}<p>{{u.name}} · {{u.email}} · {{u.role}}</p>{% endfor %}</details>{% endif %}{% endblock %}

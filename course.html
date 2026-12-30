@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block content %}
+{% set student=g.user.role=='student' %}
+{% macro remove(kind,id) %}{% if not c.published %}<form method="post" action="/course/{{c.id}}/delete_{{kind}}">{{token()}}<input type="hidden" name="id" value="{{id}}"><button>Remove {{kind}}</button></form>{% endif %}{% endmacro %}
+<nav><a href="/">← Dashboard</a></nav><small>{{ls|length}} LESSONS / {{qs|length}} QUESTIONS</small><h1>{{c.title}}</h1><p>{{c.description}}</p>
+{% if student and not joined %}<form method="post" action="/course/{{c.id}}/enroll">{{token()}}<button class="primary">Enroll now</button></form>
+{% else %}
+{% for l in ls %}<article class="card lesson"><small>LESSON {{loop.index}}</small><h2>{{l.title}}</h2><div class="body">{{l.body}}</div>
+{% if student %}{% if l.id in done %}<span class="pill">✓ Completed</span>{% else %}<form method="post" action="/course/{{c.id}}/finish">{{token()}}<input type="hidden" name="lid" value="{{l.id}}"><button class="primary">Mark complete</button></form>{% endif %}{% else %}{{remove('lesson',l.id)}}{% endif %}</article>{% endfor %}
+{% if student %}<article class="card"><h2>Course quiz</h2><p>60% to pass · Unlimited practice attempts</p>
+{% if ls|map(attribute='id')|reject('in',done)|list|length==0 %}<a class="primary" href="/quiz/{{c.id}}">Start quiz →</a>{% else %}Complete every lesson to unlock the quiz.{% endif %}</article>
+{% else %}
+{% if not c.published %}<details class="card"><summary>+ Add lesson</summary><form method="post" action="/course/{{c.id}}/lesson">{{token()}}<label>Title<input name="title" required maxlength="100"></label><label>Lesson content<textarea name="body" maxlength="6000" required></textarea></label><button class="primary">Save lesson</button></form></details>{% endif %}
+<h2>Question bank</h2>{% for q in qs %}<details class="card"><summary>{{loop.index}}. {{q.prompt}}</summary>{% for x in q.options %}<p>{{'✓' if loop.index0==q.answer}} {{x}}</p>{% endfor %}{{q.explanation}}{{remove('question',q.id)}}</details>{% endfor %}
+{% if not c.published %}<details class="card"><summary>+ Add question</summary><form method="post" action="/course/{{c.id}}/question">{{token()}}<label>Question<input name="prompt" required maxlength="500"></label>{% for n in range(4) %}<label>Option {{n+1}}<input name="opt{{n}}" required maxlength="250"></label>{% endfor %}<label>Correct option<select name="answer" required><option value="">Choose one</option>{% for n in range(4) %}<option value="{{n}}">{{n+1}}</option>{% endfor %}</select></label><label>Explanation<textarea name="explanation" required maxlength="600"></textarea></label><button class="primary">Save question</button></form></details>
+<form method="post" action="/course/{{c.id}}/publish" id="publish">{{token()}}<p>Publication locks the lessons and quiz so past results remain accurate.</p><button class="primary">Publish course</button></form>{% endif %}
+{% endif %}{% endif %}{% endblock %}
